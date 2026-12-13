@@ -10,7 +10,7 @@
   assign pickup_text = pickup_note | default: settings.pickup_note
 -%}
 <div class="detail" data-detail>
-  <div class="detail__gallery">
+  <div class="detail__gallery" data-gallery>
     <div class="detail__stage">
       {%- if product.images.size > 0 -%}
         {%- for image in product.images -%}
@@ -23,31 +23,21 @@
           <img src="{{ 'ra-mascot.png' | asset_url }}" alt="" width="240" height="240" loading="lazy">
         </figure>
       {%- endif -%}
+      {%- if product.images.size > 1 -%}
+        <button type="button" class="detail__nav detail__nav--prev" data-gallery-step="-1" aria-label="Previous photo">&lsaquo;</button>
+        <button type="button" class="detail__nav detail__nav--next" data-gallery-step="1" aria-label="Next photo">&rsaquo;</button>
+        <span class="detail__count" data-gallery-count aria-live="polite">1 / {{ product.images.size }}</span>
+      {%- endif -%}
     </div>
 
     {%- if product.images.size > 1 -%}
-      <div class="detail__thumbs" role="tablist" aria-label="Photos">
-        {%- for image in product.images limit: 4 -%}
-          {%- liquid
-            case forloop.index
-              when 1
-                assign label = 'Your plant'
-              when 2
-                assign label = 'Grown form'
-              else
-                assign label = image.alt
-                if label == blank
-                  assign label = 'Photo ' | append: forloop.index
-                endif
-            endcase
-          -%}
-          <button type="button" class="thumb{% if forloop.first %} is-active{% endif %}" data-thumb="{{ forloop.index0 }}" role="tab" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
-            {{ image | image_url: width: 120 | image_tag: loading: 'lazy', alt: '' }}
-            <span>{{ label }}</span>
+      <div class="detail__thumbs" data-thumbs>
+        {%- for image in product.images -%}
+          <button type="button" class="thumb{% if forloop.first %} is-active{% endif %}" data-thumb="{{ forloop.index0 }}" aria-label="Photo {{ forloop.index }} of {{ forloop.length }}" {% if forloop.first %}aria-current="true"{% endif %}>
+            {{ image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}
           </button>
         {%- endfor -%}
       </div>
-      <p class="detail__caption" data-caption>Your starting point</p>
     {%- endif -%}
   </div>
 
@@ -74,7 +64,7 @@
         <input type="hidden" name="id" value="{{ current.id }}" data-stock="{{ v_stock }}">
       {%- else -%}
         <label class="field">
-          <span class="field__label">Option</span>
+          <span class="field__label">{{ product.options | join: ' / ' }}</span>
           <select name="id" class="field__input" data-variant-select>
             {%- for variant in product.variants -%}
               {%- liquid
