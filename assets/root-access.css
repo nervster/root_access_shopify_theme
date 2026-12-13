@@ -288,20 +288,31 @@ h1, h2, h3 { overflow-wrap: break-word; }
 
 /* Product detail (page + dialog) */
 .detail { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 4vw, 60px); }
-.detail__stage { background: var(--surface-2); aspect-ratio: 1 / 1; overflow: hidden; border-radius: var(--radius); }
+.detail__gallery { min-width: 0; }
+.detail__stage { position: relative; touch-action: pan-y pinch-zoom; background: var(--surface-2); aspect-ratio: 1 / 1; overflow: hidden; border-radius: var(--radius); }
 .detail__frame { margin: 0; width: 100%; height: 100%; }
 .detail__frame img { width: 100%; height: 100%; object-fit: cover; }
 .detail__frame--empty { display: grid; place-items: center; }
 .detail__frame--empty img { width: 40%; height: auto; }
-.detail__thumbs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
-.thumb {
-  display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
-  padding: 8px; cursor: pointer; text-align: left; font-size: 15px; font-weight: 500;
+.detail__nav {
+  position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .92); color: var(--brand); box-shadow: 0 1px 3px rgba(26, 42, 31, .2); font-size: 28px; line-height: 1; cursor: pointer;
 }
-.thumb img { width: 56px; height: 64px; object-fit: cover; background: var(--surface-2); border-radius: 6px; }
-.thumb:hover { border-color: var(--brand); }
-.thumb.is-active { border: 2px solid var(--brand); background: var(--surface-2); padding: 7px; }
-.detail__caption { font-size: 15px; color: var(--muted); margin-top: 14px; }
+.detail__nav:hover { background: #fff; }
+.detail__nav--prev { left: 12px; }
+.detail__nav--next { right: 12px; }
+.detail__count {
+  position: absolute; right: 12px; bottom: 12px; padding: 3px 10px; border-radius: 999px;
+  background: rgba(10, 22, 14, .72); color: #fff; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.detail__thumbs { position: relative; display: flex; gap: 10px; margin-top: 14px; padding-bottom: 6px; overflow-x: auto; }
+.thumb {
+  flex: none; width: 68px; height: 68px; padding: 0; overflow: hidden; cursor: pointer;
+  border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2);
+}
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.thumb:hover { border-color: var(--line-strong); }
+.thumb.is-active { border-color: var(--brand); }
 .eyebrow + .detail__title { margin-top: 2px; }
 .detail__title { font-family: var(--display); font-size: clamp(32px, 3.6vw, 48px); font-weight: 800; letter-spacing: -.025em; line-height: 1.08; margin-bottom: 14px; }
 .detail__price { font-size: clamp(28px, 3vw, 36px); font-weight: 700; color: var(--brand); line-height: 1.1; margin-bottom: 24px; font-variant-numeric: tabular-nums; }
@@ -315,11 +326,13 @@ h1, h2, h3 { overflow-wrap: break-word; }
 .picker__grid { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 10px; }
 .picker__grid li { position: relative; }
 .picker__plant {
-  position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; overflow: hidden; cursor: pointer;
-  border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2);
+  position: relative; display: block; width: 100%; padding: 0; overflow: hidden; cursor: pointer;
+  border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--text);
   transition: border-color .18s var(--ease), box-shadow .18s var(--ease);
 }
-.picker__plant img { width: 100%; height: 100%; object-fit: cover; }
+.picker__photo { position: relative; display: block; aspect-ratio: 1; background: var(--surface-2); }
+.picker__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.picker__label { display: block; padding: 6px 4px; font-size: 14px; font-weight: 600; text-align: center; }
 .picker__plant:hover:not(:disabled) { border-color: var(--line-strong); }
 .picker__plant[aria-pressed="true"] { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand); }
 .picker__plant[aria-pressed="true"]::after {

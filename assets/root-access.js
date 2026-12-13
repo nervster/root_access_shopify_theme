@@ -97,24 +97,54 @@
     }
   });
 
-  /* Gallery thumbs */
+  /* Product photo gallery: arrows, thumbnails, arrow keys and swipes all step through the same photos */
+  function showPhoto(gallery, index) {
+    var frames = gallery.querySelectorAll('[data-frame]');
+    var strip = gallery.querySelector('[data-thumbs]');
+    if (!strip) return;
+    index = (index + frames.length) % frames.length;
+    frames.forEach(function (f, i) {
+      f.hidden = i !== index;
+      f.classList.toggle('is-active', i === index);
+    });
+    strip.querySelectorAll('[data-thumb]').forEach(function (t, i) {
+      t.classList.toggle('is-active', i === index);
+      if (i !== index) { t.removeAttribute('aria-current'); return; }
+      t.setAttribute('aria-current', 'true');
+      // Scrolls only the strip; scrollIntoView would move the page too
+      strip.scrollLeft = t.offsetLeft - (strip.clientWidth - t.offsetWidth) / 2;
+    });
+    gallery.querySelector('[data-gallery-count]').textContent = (index + 1) + ' / ' + frames.length;
+  }
+  function stepPhoto(gallery, by) {
+    var current = gallery.querySelector('[data-frame].is-active');
+    if (current) showPhoto(gallery, parseInt(current.getAttribute('data-frame'), 10) + by);
+  }
+  function onSwipe(el, step) {
+    var start = null;
+    el.addEventListener('touchstart', function (e) { start = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+    el.addEventListener('touchend', function (e) {
+      if (!start) return;
+      var dx = e.changedTouches[0].clientX - start.clientX;
+      var dy = e.changedTouches[0].clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+    });
+  }
   document.addEventListener('click', function (e) {
-    var thumb = e.target.closest('[data-thumb]');
-    if (!thumb) return;
-    var detail = thumb.closest('[data-detail]');
-    var idx = thumb.getAttribute('data-thumb');
-    detail.querySelectorAll('[data-thumb]').forEach(function (t) {
-      var on = t === thumb;
-      t.classList.toggle('is-active', on);
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    var control = e.target.closest('[data-thumb], [data-gallery-step]');
+    if (!control) return;
+    var gallery = control.closest('[data-gallery]');
+    if (control.hasAttribute('data-thumb')) showPhoto(gallery, parseInt(control.getAttribute('data-thumb'), 10));
+    else stepPhoto(gallery, parseInt(control.getAttribute('data-gallery-step'), 10));
+  });
+  document.querySelectorAll('[data-gallery]').forEach(function (gallery) {
+    gallery.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      stepPhoto(gallery, e.key === 'ArrowLeft' ? -1 : 1);
     });
-    detail.querySelectorAll('[data-frame]').forEach(function (f) {
-      var on = f.getAttribute('data-frame') === idx;
-      f.hidden = !on;
-      f.classList.toggle('is-active', on);
-    });
-    var cap = detail.querySelector('[data-caption]');
-    if (cap) cap.textContent = idx === '0' ? 'Your starting point' : idx === '1' ? 'What it can grow into' : thumb.textContent.trim();
+    onSwipe(gallery.querySelector('.detail__stage'), function (by) { stepPhoto(gallery, by); });
   });
 
   /* Variant select updates price */
@@ -351,29 +381,34 @@
       var li = document.createElement('li');
       var btn = document.createElement('button');
       var img = document.createElement('img');
-      var label = 'Plant ' + (i + 1) + ' of ' + total;
+      var photo = document.createElement('span');
+      var label = document.createElement('span');
+      var option = 'Option ' + (i + 1);
       var mine = inCart(plant.id);
       btn.type = 'button';
       btn.className = 'picker__plant';
       btn.setAttribute('data-plant-id', plant.id);
       btn.setAttribute('aria-pressed', pick.selected.indexOf(plant.id) !== -1 ? 'true' : 'false');
-      btn.setAttribute('aria-label', mine ? label + ', in your cart' : label);
       img.src = plant.photo;
       img.alt = '';
       img.loading = 'lazy';
-      btn.appendChild(img);
+      photo.className = 'picker__photo';
+      photo.appendChild(img);
+      label.className = 'picker__label';
+      label.textContent = option;
+      btn.append(photo, label);
       if (mine) {
         var badge = document.createElement('span');
         badge.className = 'picker__badge';
         badge.textContent = 'In your cart';
-        btn.appendChild(badge);
+        photo.appendChild(badge);
         btn.disabled = true;
       }
       var zoom = document.createElement('button');
       zoom.type = 'button';
       zoom.className = 'picker__zoom';
       zoom.setAttribute('data-plant-zoom', i);
-      zoom.setAttribute('aria-label', 'Enlarge ' + label.toLowerCase());
+      zoom.setAttribute('aria-label', 'Enlarge ' + option.toLowerCase());
       zoom.innerHTML = ZOOM_ICON;
       li.append(btn, zoom);
       grid.appendChild(li);
@@ -467,9 +502,9 @@
       '<button type="button" class="viewer__close" data-close-dialog aria-label="Close">&times;</button>' +
       '<img class="viewer__img" alt="" data-viewer-img>' +
       '<div class="viewer__bar">' +
-        '<button type="button" class="viewer__nav" data-viewer-step="-1" aria-label="Previous plant">&lsaquo;</button>' +
+        '<button type="button" class="viewer__nav" data-viewer-step="-1" aria-label="Previous option">&lsaquo;</button>' +
         '<span class="viewer__count" data-viewer-count aria-live="polite"></span>' +
-        '<button type="button" class="viewer__nav" data-viewer-step="1" aria-label="Next plant">&rsaquo;</button>' +
+        '<button type="button" class="viewer__nav" data-viewer-step="1" aria-label="Next option">&rsaquo;</button>' +
       '</div>' +
       '<button type="button" class="btn btn--solid btn--block" data-viewer-choose></button>';
     document.body.appendChild(viewer);
@@ -477,15 +512,7 @@
       if (e.key === 'ArrowLeft') { e.preventDefault(); stepViewer(-1); }
       if (e.key === 'ArrowRight') { e.preventDefault(); stepViewer(1); }
     });
-    // On phones, swiping across the photo steps to the next or previous plant
-    var swipeX = null;
-    viewer.addEventListener('touchstart', function (e) { swipeX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
-    viewer.addEventListener('touchend', function (e) {
-      if (swipeX === null) return;
-      var dx = e.changedTouches[0].clientX - swipeX;
-      swipeX = null;
-      if (Math.abs(dx) > 40 && pickerOf(viewing.form).pick.plants.length > 1) stepViewer(dx < 0 ? 1 : -1);
-    });
+    onSwipe(viewer, stepViewer);
   }
   function showInViewer() {
     var plants = pickerOf(viewing.form).pick.plants;
@@ -496,7 +523,7 @@
     var mine = inCart(plant.id);
     var choose = viewer.querySelector('[data-viewer-choose]');
     viewer.querySelector('[data-viewer-img]').src = plant.photo;
-    viewer.querySelector('[data-viewer-count]').textContent = 'Plant ' + (viewing.index + 1) + ' of ' + plants.length;
+    viewer.querySelector('[data-viewer-count]').textContent = 'Option ' + (viewing.index + 1) + ' of ' + plants.length;
     viewer.querySelectorAll('[data-viewer-step]').forEach(function (b) { b.hidden = plants.length < 2; });
     choose.textContent = mine ? 'In your cart' : chosen ? 'Chosen ✓ (tap to unchoose)' : 'Choose this plant';
     choose.disabled = mine;
