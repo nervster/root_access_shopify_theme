@@ -1,0 +1,24 @@
+{%- comment -%}
+  Home page structured data: tells search engines the store's name, logo and service area.
+  No street address, phone, email, reviews or ratings here, on purpose.
+{%- endcomment -%}
+{%- liquid
+  if settings.logo != blank
+    assign logo_url = settings.logo | image_url: width: 600 | prepend: 'https:'
+  else
+    assign logo_url = 'ra-mascot.png' | asset_url | prepend: 'https:'
+  endif
+-%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "OnlineStore",
+    "name": {{ shop.name | json }},
+    "url": {{ shop.url | json }},
+    "logo": {{ logo_url | json }},
+    "areaServed": {
+      "@type": "City",
+      "name": "Houston, TX"
+    }
+  }
+</script>

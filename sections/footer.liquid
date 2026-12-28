@@ -1,7 +1,10 @@
 <section class="guarantee">
   <div class="wrap guarantee__inner">
     <h2 class="guarantee__title">{{ section.settings.heading_1 }}<br>{{ section.settings.heading_2 }}</h2>
-    <div class="guarantee__copy">{{ section.settings.copy }}</div>
+    <div class="guarantee__copy">
+      {{ section.settings.copy }}
+      {% render 'refund-policy-link' %}
+    </div>
   </div>
 </section>
 <footer class="site-footer">

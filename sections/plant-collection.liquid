@@ -15,8 +15,12 @@
   endfor
   assign price_points = source.products | where: 'available' | map: 'price' | uniq | sort
   assign heading = section.settings.heading
+  assign heading_tag = 'h2'
+  assign intro = ''
   if template.name == 'collection' and section.settings.collection == blank
     assign heading = collection.title
+    assign heading_tag = 'h1'
+    assign intro = collection.description
   endif
 -%}
 <section class="collection" id="collection">
@@ -24,7 +28,7 @@
     <div class="collection__head">
       <div>
         <p class="eyebrow mono">01 >_ The collection</p>
-        <h2 class="section-title">{{ heading }}</h2>
+        <{{ heading_tag }} class="section-title">{{ heading }}</{{ heading_tag }}>
       </div>
       <p class="collection__count">
         {%- if available_count > 0 -%}
@@ -34,6 +38,7 @@
         {%- endif -%}
       </p>
     </div>
+    {%- if intro != blank -%}<div class="collection__intro rte">{{ intro }}</div>{%- endif -%}
 
     {%- if available_count == 0 -%}
       <div class="empty" id="notify">

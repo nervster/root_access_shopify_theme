@@ -1,0 +1,4 @@
+{%- comment -%} Shown next to the replace-or-refund promise, only once a refund policy exists {%- endcomment -%}
+{%- if shop.refund_policy != blank -%}
+  <a class="policy-link" href="{{ shop.refund_policy.url }}">See refund policy</a>
+{%- endif -%}

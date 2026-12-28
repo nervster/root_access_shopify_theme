@@ -41,7 +41,7 @@ The theme is built from scratch on Shopify's Online Store 2.0 architecture. It d
 - An out-of-stock state with a restock email signup. Signups are tagged in Shopify for follow-up.
 
 **Content and SEO**
-- Product structured data (JSON-LD), Open Graph and Twitter meta tags, and canonical URLs.
+- Product and store structured data (JSON-LD), Open Graph and Twitter meta tags, and canonical URLs.
 - Contact page with a Shopify contact form, plus custom 404, search, blog, account and password pages.
 
 **Design and accessibility**

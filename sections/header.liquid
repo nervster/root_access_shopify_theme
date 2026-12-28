@@ -4,6 +4,14 @@
     <nav class="site-nav" aria-label="Main">
       <ul class="site-nav__links">
         <li><a href="{{ routes.root_url }}#collection">{{ section.settings.plants_label }}</a></li>
+        {%- comment -%} Each link appears once a collection with that handle exists {%- endcomment -%}
+        {%- assign nav_handles = 'alocasia,anthurium,philodendron' | split: ',' -%}
+        {%- for handle in nav_handles -%}
+          {%- assign nav_collection = collections[handle] -%}
+          {%- if nav_collection.url != blank -%}
+            <li><a href="{{ nav_collection.url }}">{{ nav_collection.title }}</a></li>
+          {%- endif -%}
+        {%- endfor -%}
         <li><a href="{{ routes.root_url }}#pickup">{{ section.settings.pickup_label }}</a></li>
       </ul>
     </nav>

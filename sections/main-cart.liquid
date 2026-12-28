@@ -13,7 +13,7 @@
             <li class="line"{% if plant != blank %} data-plant="{{ plant | escape }}" data-line-key="{{ item.key }}" data-plant-name="{{ line_name | escape }}"{% endif %}>
               <a class="line__img" href="{{ item.url }}">
                 {%- if item.image -%}
-                  {{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', alt: item.product.title }}
+                  {{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', alt: item.image.alt | default: item.product.title }}
                 {%- else -%}
                   <img src="{{ 'ra-mascot.png' | asset_url }}" alt="" width="120" height="120">
                 {%- endif -%}
