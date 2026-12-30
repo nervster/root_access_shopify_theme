@@ -16,6 +16,7 @@
     "name": {{ shop.name | json }},
     "url": {{ shop.url | json }},
     "logo": {{ logo_url | json }},
+    {% if settings.instagram_url != blank %}"sameAs": [{{ settings.instagram_url | json }}],{% endif %}
     "areaServed": {
       "@type": "City",
       "name": "Houston, TX"

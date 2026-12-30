@@ -25,6 +25,9 @@
       {%- elsif section.settings.contact_email != blank -%}
         <a href="mailto:{{ section.settings.contact_email }}">Contact</a>
       {%- endif -%}
+      {%- if settings.instagram_url != blank -%}
+        <a href="{{ settings.instagram_url | escape }}" rel="me">Instagram</a>
+      {%- endif -%}
     </nav>
   </div>
   <div class="wrap site-footer__legal mono">&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</div>

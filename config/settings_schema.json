@@ -14,6 +14,12 @@
     ]
   },
   {
+    "name": "Social media",
+    "settings": [
+      { "type": "text", "id": "instagram_url", "label": "Instagram link", "default": "https://www.instagram.com/rootaccess.htx/", "info": "Full web address. Shown in the footer and shared with search engines. Leave empty to hide it." }
+    ]
+  },
+  {
     "name": "Product details",
     "settings": [
       { "type": "text", "id": "pickup_note", "label": "Pickup line", "default": "Houston pickup · Pick up any time, day or night" }
